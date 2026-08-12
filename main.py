@@ -23,6 +23,7 @@ USELESS_BONES = list(map(re.compile, [
     r'^Head_height$',
     
     r'Sp_Hi_MSkirt0_[FRL]?[FBRL]?[FBRL]?_02', # Skirt bones, a little buggy
+    r'Sp_He_Ear0_[RL]_0[12]',
 
     # Bones that deform but unnecessary
     r'^Eyelashes_[LR]$',
@@ -38,8 +39,6 @@ class SelectPhysicsBones(bpy.types.Operator):
     bl_label = "Select Physics Bones"
     bl_description = "Selects hair, accessory, ribbon, sleeve, skirt, ear, and tail bones"
     bl_options = {'REGISTER', 'UNDO'}
-    
-    
 
     def execute(self, context):
         obj = context.active_object
