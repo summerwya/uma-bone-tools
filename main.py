@@ -19,6 +19,7 @@ USELESS_BONES = list(map(re.compile, [
     r'_Handle$',
     r'_attach$', # Because of head_attach
     r'_Attach_', # There's bones in the hand named "Hand_Attach_RL"
+    r'_attach_',
     r'^Head_shade_start$',
     r'^Head_height$',
     
