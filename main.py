@@ -9,22 +9,35 @@ bl_info = {
 import bpy
 import re
 
-PHYSICS_BONES = list(map(re.compile, [
+RIG_HIGH_MOVEMENT_BONES = list(map(re.compile, [
+    r'hand_ik\.[RL]$',
+    r'^hips',
+    r'^chest',
+    r'^eyes',
+    r'foot_ik\.[RL]$'
+]))
+RIG_LOW_MOVEMENT_BONES = list(map(re.compile, [
+    r'^head',
+    r'^neck',
+    r'(f_|thumb).+\.01\.[RL]$',
+    r'shoulder\.[RL]$'
+]))
+
+MMD_PHYSICS_BONES = list(map(re.compile, [
     r'^Sp_.+(Hair|Ribbon|Acc|Skirt|Sleeve|Tail).+00$',
     r'^Ear'
 ]))
 
-USELESS_BONES = list(map(re.compile, [
+MMD_USELESS_BONES = list(map(re.compile, [
     r'_handle$',
     r'_Handle$',
     r'_attach$', # Because of head_attach
     r'_Attach_', # There's bones in the hand named "Hand_Attach_RL"
     r'_attach_',
-    r'^Head_shade_start$',
-    r'^Head_height$',
-    
-    r'Sp_Hi_MSkirt0_[FRL]?[FBRL]?[FBRL]?_02', # Skirt bones, a little buggy
-    r'Sp_He_Ear0_[RL]_0[12]',
+    r'^Head_shade_start',
+    r'^Head_height',
+    r'^Sp_He_Ear0_[RL]_0[12]',
+    r'^M_Line00',
 
     # Bones that deform but unnecessary
     r'^Eyelashes_[LR]$',
@@ -35,8 +48,8 @@ USELESS_BONES = list(map(re.compile, [
     r'^Tooth_',
 ]))
 
-class SelectPhysicsBones(bpy.types.Operator):
-    bl_idname = "object.select_physics_bones"
+class SelectMMDPhysicsBones(bpy.types.Operator):
+    bl_idname = "object.select_mmd_physics_bones"
     bl_label = "Select Physics Bones"
     bl_description = "Selects hair, accessory, ribbon, sleeve, skirt, ear, and tail bones"
     bl_options = {'REGISTER', 'UNDO'}
@@ -58,7 +71,7 @@ class SelectPhysicsBones(bpy.types.Operator):
                 select_children(child)
         
         for bone in obj.data.bones:
-            if any(pattern.search(bone.name) for pattern in PHYSICS_BONES):
+            if any(pattern.search(bone.name) for pattern in MMD_PHYSICS_BONES):
                 bone.select = True
                 selected_count += 1
                 select_children(bone)
@@ -82,11 +95,58 @@ class HideUselessBones(bpy.types.Operator):
         hidden_count = 0
         
         for bone in context.active_object.data.bones:
-            if any(pattern.search(bone.name) for pattern in USELESS_BONES):
+            if any(pattern.search(bone.name) for pattern in MMD_USELESS_BONES):
                 bone.hide = True
                 hidden_count += 1
                 
         self.report({'INFO'}, f'Hidden {hidden_count} Useless Bone(s)')
+        return {'FINISHED'}
+    
+# Rig Actions
+class SelectRIGHighMovementBones(bpy.types.Operator):
+    bl_idname = "object.select_rig_high_movement_bones"
+    bl_label = "Select High Movement Bones"
+    bl_description = "Selects hands, feet, eyes, chest, and hips="
+    bl_options = {'REGISTER', 'UNDO'}
+
+    def execute(self, context):
+        obj = context.active_object
+        if not obj or obj.type != 'ARMATURE':
+            self.report({'WARNING'}, "You don't have an armature selected")
+            return {'CANCELLED'}
+        
+        bpy.ops.object.mode_set(mode='POSE')
+        selected_count = 0
+        
+        for bone in obj.data.bones:
+            if any(pattern.search(bone.name) for pattern in RIG_HIGH_MOVEMENT_BONES):
+                bone.select = True
+                selected_count += 1
+        
+        self.report({'INFO'}, f'Selected {selected_count} Physics Bone(s)')
+        return {'FINISHED'}
+
+class SelectRIGLowMovementBones(bpy.types.Operator):
+    bl_idname = "object.select_rig_low_movement_bones"
+    bl_label = "Select Low Movement Bones"
+    bl_description = "Selects fingers, shoulders, neck, and the head"
+    bl_options = {'REGISTER', 'UNDO'}
+
+    def execute(self, context):
+        obj = context.active_object
+        if not obj or obj.type != 'ARMATURE':
+            self.report({'WARNING'}, "You don't have an armature selected")
+            return {'CANCELLED'}
+        
+        bpy.ops.object.mode_set(mode='POSE')
+        selected_count = 0
+        
+        for bone in obj.data.bones:
+            if any(pattern.search(bone.name) for pattern in RIG_LOW_MOVEMENT_BONES):
+                bone.select = True
+                selected_count += 1
+        
+        self.report({'INFO'}, f'Selected {selected_count} Physics Bone(s)')
         return {'FINISHED'}
 
 class AddonSidePanel(bpy.types.Panel):
@@ -101,14 +161,22 @@ class AddonSidePanel(bpy.types.Panel):
         
         obj = context.active_object
         if obj and obj.type == 'ARMATURE':
-            layout.label(text="Bone Actions")
+            layout.label(text="MMD Bone Actions")
             layout.operator(HideUselessBones.bl_idname, icon='HIDE_ON')
-            layout.operator(SelectPhysicsBones.bl_idname, icon='BONE_DATA')
+            layout.operator(SelectMMDPhysicsBones.bl_idname, icon='BONE_DATA')
+            
+            layout.separator()
+            
+            layout.label(text="Rigify RIG Bone Actions")
+            layout.operator(SelectRIGHighMovementBones.bl_idname, icon='BONE_DATA')
+            layout.operator(SelectRIGLowMovementBones.bl_idname, icon='BONE_DATA')
         else:
             layout.label(text="Please select an Armature", icon='NOT_FOUND')
 
 classes = [
-    SelectPhysicsBones,
+    SelectMMDPhysicsBones,
+    SelectRIGHighMovementBones,
+    SelectRIGLowMovementBones,
     HideUselessBones,
     AddonSidePanel
 ]
