@@ -48,6 +48,7 @@ MMD_USELESS_BONES = list(map(re.compile, [
     r'^Tooth_',
 ]))
 
+# SECTION - MMD Actions
 class SelectMMDPhysicsBones(bpy.types.Operator):
     bl_idname = "object.select_mmd_physics_bones"
     bl_label = "Select Physics Bones"
@@ -102,7 +103,32 @@ class HideUselessBones(bpy.types.Operator):
         self.report({'INFO'}, f'Hidden {hidden_count} Useless Bone(s)')
         return {'FINISHED'}
     
-# Rig Actions
+
+class SelectSkirtBones(bpy.types.Operator):
+    bl_idname = "object.select_skirt_bones"
+    bl_label = "Selects Skirt Bones"
+    bl_description = "Selects all Skirt Bones"
+    bl_options = {'REGISTER', 'UNDO'}
+
+    def execute(self, context):
+        obj = context.active_object
+        if not obj or obj.type != 'ARMATURE':
+            self.report({'WARNING'}, "You don't have an armature selected")
+            return {'CANCELLED'}
+                
+        bpy.ops.object.mode_set(mode='POSE')
+        selected_count = 0
+        
+        for bone in context.active_object.data.bones:
+            if re.compile(r'^Sp_.+Skirt').search(bone.name):
+                bone.select = True
+                selected_count += 1
+            
+        self.report({'INFO'}, f'Selected {selected_count} Skirt Bone(s)')
+        return {'FINISHED'}
+#!SECTION
+
+# SECTION - Rig Actions
 class SelectRIGHighMovementBones(bpy.types.Operator):
     bl_idname = "object.select_rig_high_movement_bones"
     bl_label = "Select High Movement Bones"
@@ -148,6 +174,7 @@ class SelectRIGLowMovementBones(bpy.types.Operator):
         
         self.report({'INFO'}, f'Selected {selected_count} Physics Bone(s)')
         return {'FINISHED'}
+#!SECTION
 
 class AddonSidePanel(bpy.types.Panel):
     bl_label = "Uma Bones"
@@ -164,6 +191,7 @@ class AddonSidePanel(bpy.types.Panel):
             layout.label(text="MMD Bone Actions")
             layout.operator(HideUselessBones.bl_idname, icon='HIDE_ON')
             layout.operator(SelectMMDPhysicsBones.bl_idname, icon='BONE_DATA')
+            layout.operator(SelectSkirtBones.bl_idname, icon="BONE_DATA")
             
             layout.separator()
             
@@ -175,6 +203,7 @@ class AddonSidePanel(bpy.types.Panel):
 
 classes = [
     SelectMMDPhysicsBones,
+    SelectSkirtBones,
     SelectRIGHighMovementBones,
     SelectRIGLowMovementBones,
     HideUselessBones,
