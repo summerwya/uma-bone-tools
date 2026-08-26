@@ -24,7 +24,7 @@ RIG_LOW_MOVEMENT_BONES = list(map(re.compile, [
 ]))
 
 MMD_PHYSICS_BONES = list(map(re.compile, [
-    r'^Sp_.+(Hair|Ribbon|Acc|Skirt|Sleeve|Tail|Jacket|Collar).+00$',
+    r'^Sp_.+(Hair|Ribbon|Acc|Skirt|Sleeve|Tail|Jacket|Collar|Hat).+00$',
     r'^Ear'
 ]))
 
