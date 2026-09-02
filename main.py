@@ -24,7 +24,8 @@ RIG_LOW_MOVEMENT_BONES = list(map(re.compile, [
 ]))
 
 MMD_PHYSICS_BONES = list(map(re.compile, [
-    r'^Sp_.+(Hair|Ribbon|Acc|Skirt|Sleeve|Tail|Jacket|Collar|Hat).+00$',
+    # TODO - Should BustX_02 and its children be selected for physics? (There's only ever two breast bones)
+    r'^Sp_.+(Hair|Ribbon|Acc|Skirt|Sleeve|Tail|Jacket|Collar|Hat|Frill|Pareo|Leaf).+00$',
     r'^Ear'
 ]))
 
